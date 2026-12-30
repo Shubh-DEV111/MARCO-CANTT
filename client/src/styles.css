@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-white text-slate-900 antialiased; }
+  button, input, textarea, select { @apply outline-none; }
+  input, textarea, select { @apply rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-accent focus:ring-2 focus:ring-blue-100; }
+  button { @apply transition; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .btn-primary { @apply inline-flex items-center justify-center rounded-lg bg-accent px-5 py-2.5 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-secondary { @apply inline-flex items-center justify-center rounded-lg border border-slate-300 px-5 py-2.5 font-semibold hover:bg-slate-50; }
+  .card { @apply overflow-hidden rounded-xl border border-slate-200 bg-white; }
+  .error-box { @apply rounded-lg border border-red-200 bg-red-50 p-4 text-red-700; }
+  .empty-box { @apply rounded-xl border border-dashed border-slate-300 py-16 text-center text-slate-500; }
+}
