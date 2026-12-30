@@ -1,0 +1,11 @@
+.vercel
+node_modules/
+**/node_modules/
+dist/
+client/dist/
+client/deploy-static/
+**/data/*.db
+**/data/*.db-*
+.env
+.env.*
+!.env.example
