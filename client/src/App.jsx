@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
 
 const API = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
+const CART_STORAGE_KEY = "marco-art-cart-v1";
 const rupees = value => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
 
 async function api(path, options = {}) {
@@ -16,9 +17,9 @@ async function api(path, options = {}) {
 }
 
 function App() {
-  const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem("cart") || "[]"));
+  const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]"));
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("user") || "null"));
-  useEffect(() => localStorage.setItem("cart", JSON.stringify(cart)), [cart]);
+  useEffect(() => localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)), [cart]);
   const signOut = () => { localStorage.removeItem("token"); localStorage.removeItem("user"); setUser(null); };
   const addToCart = product => setCart(items => {
     const existing = items.find(item => item.id === product.id);
@@ -53,7 +54,7 @@ function App() {
         <Route path="/admin" element={user?.role === "admin" ? <Admin /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <footer className="mt-16 border-t border-slate-200 py-8 text-center text-sm text-slate-500">© 2026 Marco · Simple shopping, delivered.</footer>
+      <footer className="mt-16 border-t border-slate-200 py-8 text-center text-sm text-slate-500">© 2026 Marco Atelier · Art for your walls and your next idea.</footer>
     </div>
   );
 }
@@ -80,16 +81,20 @@ function ProductCard({ product }) {
 
 function Home() {
   const { data, loading, error } = useProducts();
-  const categories = ["Electronics", "Accessories", "Home", "Fashion", "Stationery"];
+  const categories = [
+    { name: "Original Paintings", image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=900&q=85", alt: "Original fine art painting" },
+    { name: "Art Prints", image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=85", alt: "Art prints displayed at home" },
+    { name: "Art Supplies", image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=85", alt: "Painting supplies in an artist studio" },
+  ];
   return <>
     <section className="bg-slate-50">
       <div className="container-page grid items-center gap-10 py-16 md:grid-cols-2 md:py-24">
-        <div><p className="mb-3 font-semibold text-accent">Everyday essentials, thoughtfully chosen</p><h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Good finds for better days.</h1><p className="mt-5 max-w-lg text-lg text-slate-600">Shop simple, useful products at honest prices. Delivered to your door with Cash on Delivery.</p><Link to="/products" className="btn-primary mt-7">Explore products</Link></div>
-        <img src="https://picsum.photos/seed/shopease/900/600" alt="A collection of everyday products" className="h-72 w-full rounded-2xl object-cover shadow-lg md:h-96" />
+        <div><p className="mb-3 font-semibold text-accent">Original art and thoughtful supplies</p><h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Make room for art.</h1><p className="mt-5 max-w-lg text-lg text-slate-600">Shop one-of-a-kind paintings, art prints, and studio essentials for your next creative project.</p><Link to="/products" className="btn-primary mt-7">Explore art</Link></div>
+        <img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1400&q=85" alt="Colorful original painting" className="h-72 w-full rounded-2xl object-cover shadow-lg md:h-96" />
       </div>
     </section>
-    <section className="container-page py-14"><h2 className="text-2xl font-bold">Shop by category</h2><div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">{categories.map(category => <Link key={category} to={`/products?category=${encodeURIComponent(category)}`} className="rounded-xl bg-slate-100 px-4 py-5 text-center font-semibold hover:bg-blue-50 hover:text-accent">{category}</Link>)}</div></section>
-    <section className="container-page pb-10"><h2 className="text-2xl font-bold">Featured products</h2>
+    <section className="container-page py-14"><h2 className="text-2xl font-bold">Shop by category</h2><div className="mt-6 grid gap-4 sm:grid-cols-3">{categories.map(category => <Link key={category.name} to={`/products?category=${encodeURIComponent(category.name)}`} className="group relative h-56 overflow-hidden rounded-2xl bg-slate-200"><img src={category.image} alt={category.alt} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" /><div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" /><span className="absolute bottom-4 left-4 text-lg font-semibold text-white">{category.name}</span></Link>)}</div></section>
+    <section className="container-page pb-10"><h2 className="text-2xl font-bold">Featured art and supplies</h2>
       {loading && <div className="py-16 text-center text-slate-500">Loading products…</div>}
       {error && <div className="error-box mt-6">{error}</div>}
       {!loading && !error && <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">{data.slice(0, 8).map(product => <ProductCard key={product.id} product={product} />)}</div>}
@@ -105,8 +110,8 @@ function Products() {
   const query = useMemo(() => `?${new URLSearchParams({ search, category, sort }).toString()}`, [search, category, sort]);
   const { data, loading, error } = useProducts(query);
   return <main className="container-page py-10">
-    <h1 className="text-3xl font-bold">Products</h1>
-    <div className="mt-6 grid gap-3 sm:grid-cols-3"><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products…" aria-label="Search products" /><select value={category} onChange={e => setCategory(e.target.value)}><option value="">All categories</option>{["Electronics","Accessories","Home","Fashion","Stationery"].map(c => <option key={c}>{c}</option>)}</select><select value={sort} onChange={e => setSort(e.target.value)}><option value="">Newest</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></div>
+    <h1 className="text-3xl font-bold">Paintings, prints &amp; supplies</h1>
+    <div className="mt-6 grid gap-3 sm:grid-cols-3"><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search art and supplies…" aria-label="Search products" /><select value={category} onChange={e => setCategory(e.target.value)}><option value="">All categories</option>{["Original Paintings","Art Prints","Art Supplies"].map(c => <option key={c}>{c}</option>)}</select><select value={sort} onChange={e => setSort(e.target.value)}><option value="">Newest</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></div>
     {loading && <div className="py-20 text-center text-slate-500">Loading products…</div>}
     {error && <div className="error-box mt-6">{error}</div>}
     {!loading && !error && (data.length ? <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">{data.map(product => <ProductCard key={product.id} product={product} />)}</div> : <div className="empty-box mt-8">No products match your search.</div>)}
