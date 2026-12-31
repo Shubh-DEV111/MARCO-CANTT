@@ -5,23 +5,30 @@ const path = require("node:path");
 const dataFile = path.join("/tmp", "marco-shop.json");
 const secretFile = path.join("/tmp", "marco-shop-secret");
 const seedProducts = [
-  ["Wireless Headphones", "Electronics", "Comfortable over-ear audio with clear sound and a rechargeable battery.", 2499, 24, "https://picsum.photos/seed/headphones/600/600"],
-  ["Smart Watch", "Electronics", "A lightweight everyday watch for notifications, activity, and time.", 3999, 18, "https://picsum.photos/seed/watch/600/600"],
-  ["Portable Speaker", "Electronics", "Compact wireless speaker with balanced sound for home or travel.", 1899, 30, "https://picsum.photos/seed/speaker/600/600"],
-  ["Classic Backpack", "Accessories", "Durable daily backpack with padded storage and clean styling.", 1299, 20, "https://picsum.photos/seed/backpack/600/600"],
-  ["Sunglasses", "Accessories", "Lightweight sunglasses with UV protection and a modern frame.", 799, 35, "https://picsum.photos/seed/sunglasses/600/600"],
-  ["Ceramic Mug", "Home", "A simple glazed ceramic mug for coffee, tea, or a quiet morning.", 499, 50, "https://picsum.photos/seed/mug/600/600"],
-  ["Desk Lamp", "Home", "Minimal adjustable desk lamp for focused work or reading.", 1599, 15, "https://picsum.photos/seed/lamp/600/600"],
-  ["Cotton T-Shirt", "Fashion", "Soft breathable cotton T-shirt made for everyday wear.", 699, 40, "https://picsum.photos/seed/tshirt/600/600"],
-  ["Running Shoes", "Fashion", "Comfortable lightweight shoes for walks, workouts, and weekends.", 2999, 22, "https://picsum.photos/seed/shoes/600/600"],
-  ["Notebook Set", "Stationery", "Three ruled notebooks with sturdy covers and smooth pages.", 349, 60, "https://picsum.photos/seed/notebook/600/600"],
-  ["Desk Organizer", "Stationery", "Compact organizer for pens, notes, and everyday desk essentials.", 899, 27, "https://picsum.photos/seed/organizer/600/600"],
-  ["Indoor Plant", "Home", "Easy-care decorative plant to brighten desks and shelves.", 599, 16, "https://picsum.photos/seed/plant/600/600"]
+  ["Amber Coast — Original Painting", "Original Paintings", "A one-of-a-kind acrylic seascape painted on canvas, with warm evening light and a protective varnish.", 8499, 1, "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=900&q=85"],
+  ["Quiet Garden — Original Painting", "Original Paintings", "An original botanical canvas in layered greens, ready to bring a calm note to your wall.", 6999, 1, "https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=900&q=85"],
+  ["Monsoon Blue — Original Painting", "Original Paintings", "Expressive blue waves and rain clouds, hand-painted as a single original work.", 9250, 1, "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=900&q=85"],
+  ["Desert Light — Original Painting", "Original Paintings", "Soft terracotta dunes and a glowing sun in a small, original canvas painting.", 7499, 1, "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=900&q=85"],
+  ["Botanical Art Print Trio", "Art Prints", "Three archival-quality botanical prints, supplied unframed for easy styling.", 1199, 20, "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=85"],
+  ["Watercolor Travel Set", "Art Supplies", "A portable set of vivid watercolor pans with a mixing palette for painting anywhere.", 1299, 18, "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=85"],
+  ["Acrylic Paint Collection", "Art Supplies", "Twelve richly pigmented acrylic colors for canvas, paper, and mixed-media projects.", 1799, 14, "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=85"],
+  ["Artist Brush Set", "Art Supplies", "A versatile selection of soft and firm brushes for detail, washes, and broad strokes.", 899, 25, "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=85"],
+  ["Mixed Media Sketchbook", "Art Supplies", "A sturdy, heavyweight sketchbook made for pencil, ink, and light watercolor work.", 549, 32, "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=85"],
+  ["Cotton Canvas Panels", "Art Supplies", "A pack of three primed cotton canvas panels, ready for acrylic or oil paint.", 799, 21, "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=85"],
+  ["Wooden Mixing Palette", "Art Supplies", "A lightweight reusable palette with generous space to mix your favorite colors.", 399, 28, "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=85"],
+  ["Tabletop Studio Easel", "Art Supplies", "A compact wooden tabletop easel to display finished work or hold a small canvas while you paint.", 1499, 9, "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=85"]
 ].map(([name, category, description, price, stock, image], index) => ({ id: index + 1, name, category, description, price, stock, image }));
+const legacyProductNames = new Set(["Wireless Headphones", "Smart Watch", "Portable Speaker", "Classic Backpack", "Sunglasses", "Ceramic Mug", "Desk Lamp", "Cotton T-Shirt", "Running Shoes", "Notebook Set", "Desk Organizer", "Indoor Plant"]);
 
 function loadState() {
-  try { return JSON.parse(fs.readFileSync(dataFile, "utf8")); }
-  catch {
+  try {
+    const state = JSON.parse(fs.readFileSync(dataFile, "utf8"));
+    if (state.products?.length === legacyProductNames.size && state.products.every(product => legacyProductNames.has(product.name))) {
+      state.products = seedProducts;
+      saveState(state);
+    }
+    return state;
+  } catch {
     const initial = { products: seedProducts, users: [], orders: [], nextUserId: 1, nextOrderId: 1 };
     saveState(initial);
     return initial;
