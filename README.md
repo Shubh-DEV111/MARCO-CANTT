@@ -1,6 +1,6 @@
 # Marco
 
-A responsive e-commerce demo built with React, Vite, Tailwind CSS, Express, SQLite, JWT authentication, and server-side validation.
+A responsive art storefront built with React, Vite, Tailwind CSS, Express, SQLite, JWT authentication, and server-side validation. The sample catalog features original paintings, art prints, and painting supplies with category photography.
 
 ## Install
 
@@ -24,4 +24,4 @@ For a Vercel frontend deployment, set `VITE_API_URL` to the publicly reachable E
 - `npm run build` — build the frontend
 - `npm start` — run the backend
 
-The first backend start creates 12 sample products and the demo admin account. Orders and users are stored in SQLite.
+The first backend start creates 12 sample art products and the demo admin account. Orders and users are stored in SQLite.
